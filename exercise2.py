@@ -38,6 +38,16 @@ class SAES_CBC:
         '''
         ciphertext = b''
         #TODO: Your code should go here
+        if len(plaintext) % self.blocksize != 0:
+            raise ValueError('Plaintext length must be a multiple of the block size (pad it first)')
+        ciphertext = b''
+        previous = self.iv  # C_0 = IV
+        for i in range(0, len(plaintext), self.blocksize):
+            block = plaintext[i:i + self.blocksize]
+            # Ci = E_k(Pi XOR C{i-1})
+            c = self.block_cipher.encrypt(strxor(block, previous))
+            ciphertext += c
+            previous = c
         return ciphertext
 
     def decrypt(self, ciphertext: bytes) -> bytes:
@@ -51,6 +61,15 @@ class SAES_CBC:
         '''
         plaintext = b''
         #TODO: Your code should go here
+        if len(ciphertext) % self.blocksize != 0:
+            raise ValueError('Ciphertext length must be a multiple of the block size')
+        plaintext = b''
+        previous = self.iv  # C_0 = IV
+        for i in range(0, len(ciphertext), self.blocksize):
+            block = ciphertext[i:i + self.blocksize]
+            # Pi = Dk(Ci) XOR C{i-1}
+            plaintext += strxor(self.block_cipher.decrypt(block), previous)
+            previous = block
         return plaintext
 
 if __name__ == '__main__':
